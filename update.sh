@@ -3,7 +3,7 @@
 #
 # Flow: downloads the key and the signed index from the official apt
 # repository, verifies the signature (pinned fingerprint), checks the hash
-# chain (InRelease -> Packages -> .deb), updates the PKGBUILD, runs makepkg
+# chain (Release -> Packages -> .deb), updates the PKGBUILD, runs makepkg
 # and installs with pacman.
 #
 # Usage: ./update.sh [--force]   (--force rebuilds even if already up to date)
@@ -35,14 +35,15 @@ gpg --batch --quiet --import "$TMP/key.asc" 2>/dev/null
 gpg --batch --with-colons --fingerprint "$FINGERPRINT" >/dev/null 2>&1 \
   || die "the downloaded key does not have the expected fingerprint ($FINGERPRINT)"
 
-# 2. Signed InRelease; only the verified content is used from here on
+# 2. Release + detached signature; Release is only used after verification
 info "Verifying repository signature..."
-curl -fsSL "$REPO/dists/stable/InRelease" -o "$TMP/InRelease"
-gpg --batch --status-fd 3 --output "$TMP/Release" --decrypt "$TMP/InRelease" \
-  3>"$TMP/status" 2>/dev/null || die "failed to verify InRelease"
+curl -fsSL "$REPO/dists/stable/Release" -o "$TMP/Release"
+curl -fsSL "$REPO/dists/stable/Release.gpg" -o "$TMP/Release.gpg"
+gpg --batch --status-fd 3 --verify "$TMP/Release.gpg" "$TMP/Release" \
+  3>"$TMP/status" 2>/dev/null || die "failed to verify Release"
 grep -q "^\[GNUPG:\] VALIDSIG .* $FINGERPRINT\$" "$TMP/status" \
   || grep -q "^\[GNUPG:\] VALIDSIG $FINGERPRINT " "$TMP/status" \
-  || die "InRelease signature is invalid or from another key"
+  || die "Release signature is invalid or from another key"
 
 # 3. Packages index, checked against the SHA256 in the verified Release
 curl -fsSL "$REPO/dists/stable/main/binary-amd64/Packages" -o "$TMP/Packages"

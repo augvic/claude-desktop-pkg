@@ -1,6 +1,6 @@
 # Repackaging of Anthropic's official Claude Desktop .deb (Linux beta)
 pkgname=claude-desktop
-pkgver=5.11492.2
+pkgver=18.19841.1
 pkgrel=1
 pkgdesc="Desktop application for Claude.ai (official Anthropic .deb, repackaged)"
 arch=('x86_64')
@@ -15,7 +15,7 @@ optdepends=('libayatana-appindicator: tray icon'
 options=('!strip' '!debug')
 install=claude-desktop.install
 source=("claude-desktop_${pkgver}_amd64.deb")
-sha256sums=('d10944fa5663b997400cf66c5c7738fd6acf654f8aaeaca5b994eb147aa6b35f')
+sha256sums=('e286a4897154b8703ff3ff82cba09a40cf9ec8a8097064b06a15cea9f4e24959')
 noextract=("claude-desktop_${pkgver}_amd64.deb")
 
 package() {

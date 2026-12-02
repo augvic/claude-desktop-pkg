@@ -15,8 +15,8 @@
 The script:
 
 1. 🔑 downloads the signing key and checks the fingerprint `31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE`;
-2. ✍️ verifies the signature of the official apt repository's `InRelease`;
-3. 🔗 checks the hash chain (`InRelease` → `Packages` → `.deb`);
+2. ✍️ verifies the signature of the official apt repository's `Release` file (`Release.gpg`);
+3. 🔗 checks the hash chain (`Release` → `Packages` → `.deb`);
 4. 📝 updates `pkgver` and `sha256sums` in the `PKGBUILD`;
 5. 🛠️ runs `makepkg` and installs with `sudo pacman -U`.
 
